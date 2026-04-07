@@ -109,3 +109,28 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+button {
+  border-radius: 999px;
+  padding: 10px 18px;
+  border: none;
+  background: #c59d5f;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+input {
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  margin-bottom: 10px;
+  width: 100%;
+}
+
+main {
+  max-width: 900px;
+  margin: auto;
+}
