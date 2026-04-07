@@ -454,16 +454,78 @@ id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,      customerName
 
 function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [isAuthed, setIsAuthed] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     setOrders(getOrders());
+    const saved = sessionStorage.getItem('spice_voyage_admin_auth');
+    if (saved === 'true') setIsAuthed(true);
   }, []);
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const ADMIN_USERNAME = 'admin';
+    const ADMIN_PASSWORD = 'spice123';
+
+    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+      sessionStorage.setItem('spice_voyage_admin_auth', 'true');
+      setIsAuthed(true);
+      setError('');
+    } else {
+      setError('Invalid username or password.');
+    }
+  };
+
+  const handleLogout = () => {
+    sessionStorage.removeItem('spice_voyage_admin_auth');
+    setIsAuthed(false);
+  };
+
+  if (!isAuthed) {
+    return (
+      <main className="container section-gap narrow">
+        <p style={styles.eyebrow}>Admin Access</p>
+        <h1 style={styles.sectionTitle}>Orders Login</h1>
+        <div style={styles.formBox}>
+          <form onSubmit={handleLogin}>
+            <input
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="Username"
+              style={styles.input}
+            />
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password"
+              style={styles.input}
+            />
+            {error ? <p style={{ color: '#b42318', marginTop: 8 }}>{error}</p> : null}
+            <button type="submit" style={styles.primaryButton}>Login</button>
+          </form>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="container section-gap">
-      <p style={styles.eyebrow}>Orders</p>
-      <h1 style={styles.sectionTitle}>Stored orders preview</h1>
-      <p style={styles.sectionText}>This page is your temporary admin-style viewer. Later, you can replace local storage with Firebase, Supabase, or your own backend.</p>
+      <div className="row between wrap-gap" style={{ marginBottom: 16 }}>
+        <div>
+          <p style={styles.eyebrow}>Orders</p>
+          <h1 style={styles.sectionTitle}>Stored orders preview</h1>
+        </div>
+        <button onClick={handleLogout} style={styles.secondaryButton}>Logout</button>
+      </div>
+
+      <p style={styles.sectionText}>
+        This page is your temporary admin-style viewer.
+      </p>
 
       <div className="orders-grid">
         {orders.length === 0 ? (
@@ -482,7 +544,9 @@ function OrdersPage() {
               <p style={styles.metaText}>Address: {order.deliveryAddress}</p>
               <div style={{ marginTop: 12 }}>
                 {order.orderItems.map((item) => (
-                  <div key={item.id} style={styles.orderLine}>{item.name} x {item.quantity}</div>
+                  <div key={item.id} style={styles.orderLine}>
+                    {item.name} x {item.quantity}
+                  </div>
                 ))}
               </div>
               <div style={styles.totalRow}>
@@ -491,7 +555,11 @@ function OrdersPage() {
               </div>
               <p style={styles.metaText}>Proof file: {order.paymentProofFileName}</p>
               {order.paymentProofImage ? (
-                <img src={order.paymentProofImage} alt={`Payment proof from ${order.customerName}`} style={styles.orderProofImage} />
+                <img
+                  src={order.paymentProofImage}
+                  alt={`Payment proof from ${order.customerName}`}
+                  style={styles.orderProofImage}
+                />
               ) : null}
             </article>
           ))
@@ -500,7 +568,6 @@ function OrdersPage() {
     </main>
   );
 }
-
 export default function App() {
   const { cart, addToCart, updateQuantity, clearCart, totalItems, totalPrice } = useLocalCart();
   const layoutProps = useMemo(() => ({ totalItems }), [totalItems]);
